@@ -1,0 +1,554 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Epoch.Api</name>
+    </assembly>
+    <members>
+        <member name="T:Epoch.Api.Controllers.TasksController">
+            <summary>
+            Controller for managing tasks in the Epoch time tracking system.
+            </summary>
+        </member>
+        <member name="M:Epoch.Api.Controllers.TasksController.GetTasks(Epoch.Api.DTOs.TaskFilterDto)">
+            <summary>
+            Retrieves a filtered list of tasks.
+            </summary>
+            <remarks>
+            Managers can see all tasks, while developers can only see their own tasks.
+            The results can be filtered by date range, searched by title/description,
+            sorted by date or duration, and paginated.
+            </remarks>
+            <param name="filter">Filter parameters including date range, search term, sorting, and pagination.</param>
+            <returns>A paginated list of tasks matching the filter criteria.</returns>
+            <response code="200">Returns the filtered list of tasks.</response>
+            <response code="401">If the user is not authenticated.</response>
+        </member>
+        <member name="M:Epoch.Api.Controllers.TasksController.GetTaskSummary(System.String,System.Nullable{System.Int32})">
+            <summary>
+            Retrieves a summary of tasks for a specific month.
+            </summary>
+            <param name="month">Month in YYYY-MM format (e.g., 2023-05).</param>
+            <param name="userId">Optional user ID to filter by. Managers can see any user's summary.</param>
+            <returns>A summary of tasks for the specified month.</returns>
+            <response code="200">Returns the task summary.</response>
+            <response code="400">If the month format is invalid.</response>
+            <response code="401">If the user is not authenticated.</response>
+            <response code="403">If a non-manager tries to access another user's summary.</response>
+        </member>
+        <member name="M:Epoch.Api.Controllers.TasksController.GetTask(System.Int32)">
+            <summary>
+            Retrieves a specific task by its ID.
+            </summary>
+            <param name="id">The ID of the task to retrieve.</param>
+            <returns>The task with the specified ID.</returns>
+            <response code="200">Returns the requested task.</response>
+            <response code="401">If the user is not authenticated.</response>
+            <response code="403">If the user does not have permission to access this task.</response>
+            <response code="404">If the task with the specified ID is not found.</response>
+        </member>
+        <member name="M:Epoch.Api.Controllers.TasksController.CreateTask(Epoch.Api.DTOs.CreateTaskDto)">
+            <summary>
+            Creates a new task.
+            </summary>
+            <param name="createTaskDto">The task data to create.</param>
+            <returns>The newly created task.</returns>
+            <response code="201">Returns the newly created task.</response>
+            <response code="400">If the request is invalid.</response>
+            <response code="401">If the user is not authenticated.</response>
+            <response code="403">If a non-manager tries to assign a task to another user.</response>
+            <response code="404">If the assigned user is not found.</response>
+        </member>
+        <member name="M:Epoch.Api.Controllers.TasksController.UpdateTask(System.Int32,Epoch.Api.DTOs.UpdateTaskDto)">
+            <summary>
+            Updates an existing task.
+            </summary>
+            <param name="id">The ID of the task to update.</param>
+            <param name="updateTaskDto">The updated task data.</param>
+            <returns>The updated task.</returns>
+            <response code="200">Returns the updated task.</response>
+            <response code="400">If the request is invalid.</response>
+            <response code="401">If the user is not authenticated.</response>
+            <response code="403">If the user does not have permission to update this task.</response>
+            <response code="404">If the task or assigned user is not found.</response>
+        </member>
+        <member name="M:Epoch.Api.Controllers.TasksController.DeleteTask(System.Int32)">
+            <summary>
+            Deletes a task.
+            </summary>
+            <param name="id">The ID of the task to delete.</param>
+            <returns>No content on successful deletion.</returns>
+            <response code="204">If the task was successfully deleted.</response>
+            <response code="401">If the user is not authenticated.</response>
+            <response code="403">If the user does not have permission to delete this task.</response>
+            <response code="404">If the task with the specified ID is not found.</response>
+        </member>
+        <member name="M:Epoch.Api.Controllers.TasksController.GetUserDurationStats(System.Nullable{System.Int32},System.Nullable{System.DateOnly})">
+            <summary>
+            Gets duration statistics for a user on a specific date.
+            </summary>
+            <param name="userId">The ID of the user to get stats for. Defaults to the current user.</param>
+            <param name="date">The date to get stats for. Defaults to today.</param>
+            <returns>Duration statistics for the day, week, and month containing the specified date.</returns>
+            <response code="200">Returns the duration statistics.</response>
+            <response code="401">If the user is not authenticated.</response>
+            <response code="403">If a non-manager tries to access another user's stats.</response>
+            <response code="404">If the user is not found.</response>
+        </member>
+        <member name="T:Epoch.Api.DTOs.CreateTaskDto">
+            <summary>
+            Data transfer object for creating a new task.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.CreateTaskDto.Title">
+            <summary>
+            Title of the task (required, max 200 characters).
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.CreateTaskDto.Description">
+            <summary>
+            Optional description of the task (max 2000 characters).
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.CreateTaskDto.Date">
+            <summary>
+            Date when the task is performed.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.CreateTaskDto.StartTime">
+            <summary>
+            Time when the task starts.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.CreateTaskDto.EndTime">
+            <summary>
+            Time when the task ends (must be after StartTime).
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.CreateTaskDto.AssignedToUserId">
+            <summary>
+            User ID to assign the task to. Only managers can assign tasks to other users.
+            If not provided, the task is assigned to the current user.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.CreateTaskDto.ProjectId">
+            <summary>
+            Optional project ID to associate this task with.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.CreateTaskDto.ProjectName">
+            <summary>
+            Optional project name (if not linked to a project in the system).
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.CreateTaskDto.Priority">
+            <summary>
+            Priority of the task. Defaults to Medium.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.CreateTaskDto.Comments">
+            <summary>
+            Optional comments about the task.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.CreateTaskDto.Status">
+            <summary>
+            Status of the task. Defaults to "YetToStart".
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.CreateTaskDto.Manager">
+            <summary>
+            Manager name associated with the task.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.CreateTaskDto.Client">
+            <summary>
+            Client name associated with the task.
+            </summary>
+        </member>
+        <member name="T:Epoch.Api.DTOs.TaskDto">
+            <summary>
+            Data transfer object for task information.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskDto.Id">
+            <summary>
+            Unique identifier of the task.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskDto.Title">
+            <summary>
+            Title of the task.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskDto.Description">
+            <summary>
+            Optional description of the task.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskDto.Date">
+            <summary>
+            Date when the task is performed.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskDto.StartTime">
+            <summary>
+            Time when the task starts.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskDto.EndTime">
+            <summary>
+            Time when the task ends.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskDto.Duration">
+            <summary>
+            Duration of the task, calculated from StartTime and EndTime.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskDto.CreatedById">
+            <summary>
+            ID of the user who created/owns the task.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskDto.CreatedByUsername">
+            <summary>
+            Username of the user who created/owns the task.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskDto.ProjectId">
+            <summary>
+            Optional ID of the project this task belongs to.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskDto.ProjectName">
+            <summary>
+            Optional name of the project this task belongs to.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskDto.Priority">
+            <summary>
+            Priority of the task.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskDto.PriorityName">
+            <summary>
+            String representation of the priority.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskDto.Comments">
+            <summary>
+            Optional comments about the task.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskDto.Status">
+            <summary>
+            Status of the task.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskDto.StatusName">
+            <summary>
+            String representation of the status.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskDto.Manager">
+            <summary>
+            Manager name associated with the task.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskDto.Client">
+            <summary>
+            Client name associated with the task.
+            </summary>
+        </member>
+        <member name="T:Epoch.Api.DTOs.TaskFilterDto">
+            <summary>
+            Parameters for filtering, searching, sorting, and paginating tasks.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskFilterDto.StartDate">
+            <summary>
+            Start date for filtering tasks (inclusive).
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskFilterDto.EndDate">
+            <summary>
+            End date for filtering tasks (inclusive).
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskFilterDto.UserId">
+            <summary>
+            Filter tasks by user ID. Only effective for managers.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskFilterDto.ProjectId">
+            <summary>
+            Filter tasks by project ID.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskFilterDto.ProjectName">
+            <summary>
+            Filter tasks by project name.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskFilterDto.Status">
+            <summary>
+            Filter tasks by status.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskFilterDto.Priority">
+            <summary>
+            Filter tasks by priority.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskFilterDto.Manager">
+            <summary>
+            Filter tasks by manager name.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskFilterDto.Client">
+            <summary>
+            Filter tasks by client name.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskFilterDto.Month">
+            <summary>
+            Filter tasks by month and year (format: YYYY-MM).
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskFilterDto.SearchTerm">
+            <summary>
+            Search term to filter tasks by title or description (case-insensitive).
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskFilterDto.SortBy">
+            <summary>
+            Field to sort by. Valid values are "date", "priority", "status", or "duration".
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskFilterDto.SortDescending">
+            <summary>
+            Whether to sort in descending order.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskFilterDto.Page">
+            <summary>
+            Page number (1-based).
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskFilterDto.PageSize">
+            <summary>
+            Number of items per page.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskFilterDto.GroupByDate">
+            <summary>
+            Whether to group tasks by date.
+            </summary>
+        </member>
+        <member name="T:Epoch.Api.DTOs.TaskSummaryDto">
+            <summary>
+            Data transfer object for task summary information.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskSummaryDto.TotalTasks">
+            <summary>
+            Total number of tasks.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskSummaryDto.TotalHours">
+            <summary>
+            Total duration of all tasks in hours.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskSummaryDto.TotalDuration">
+            <summary>
+            Total duration of all tasks as a formatted string (e.g., "120:30:00").
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskSummaryDto.TasksByStatus">
+            <summary>
+            Number of tasks by status.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskSummaryDto.TasksByPriority">
+            <summary>
+            Number of tasks by priority.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.TaskSummaryDto.HoursPerDay">
+            <summary>
+            Hours worked per day.
+            </summary>
+        </member>
+        <member name="T:Epoch.Api.DTOs.UpdateTaskDto">
+            <summary>
+            Data transfer object for updating a task.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.UpdateTaskDto.Title">
+            <summary>
+            Title of the task (max 200 characters).
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.UpdateTaskDto.Description">
+            <summary>
+            Optional description of the task (max 2000 characters).
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.UpdateTaskDto.Date">
+            <summary>
+            Date when the task is performed.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.UpdateTaskDto.StartTime">
+            <summary>
+            Time when the task starts.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.UpdateTaskDto.EndTime">
+            <summary>
+            Time when the task ends (must be after StartTime).
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.UpdateTaskDto.AssignedToUserId">
+            <summary>
+            User ID to assign the task to. Only managers can assign tasks to other users.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.UpdateTaskDto.ProjectId">
+            <summary>
+            Optional project ID to associate this task with.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.UpdateTaskDto.ProjectName">
+            <summary>
+            Optional project name (if not linked to a project in the system).
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.UpdateTaskDto.Priority">
+            <summary>
+            Priority of the task.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.UpdateTaskDto.Comments">
+            <summary>
+            Optional comments about the task.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.UpdateTaskDto.Status">
+            <summary>
+            Status of the task.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.UpdateTaskDto.Manager">
+            <summary>
+            Manager name associated with the task.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.UpdateTaskDto.Client">
+            <summary>
+            Client name associated with the task.
+            </summary>
+        </member>
+        <member name="T:Epoch.Api.DTOs.UserDurationStatsDto">
+            <summary>
+            Data transfer object for user task duration statistics.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.UserDurationStatsDto.UserId">
+            <summary>
+            ID of the user.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.UserDurationStatsDto.Username">
+            <summary>
+            Username of the user.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.UserDurationStatsDto.Date">
+            <summary>
+            Date for which the statistics are calculated.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.UserDurationStatsDto.DayDuration">
+            <summary>
+            Total duration of all tasks for the user on the specified date.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.UserDurationStatsDto.WeekDuration">
+            <summary>
+            Total duration of all tasks for the user in the current week.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.UserDurationStatsDto.MonthDuration">
+            <summary>
+            Total duration of all tasks for the user in the current month.
+            </summary>
+        </member>
+        <member name="P:Epoch.Api.DTOs.UserDurationStatsDto.TaskCount">
+            <summary>
+            Number of tasks for the user on the specified date.
+            </summary>
+        </member>
+        <member name="T:Epoch.Api.Migrations.InitialCreate">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.InitialCreate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.InitialCreate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.InitialCreate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Epoch.Api.Migrations.UpdateUserWithRoleAndCreatedAt">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.UpdateUserWithRoleAndCreatedAt.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.UpdateUserWithRoleAndCreatedAt.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.UpdateUserWithRoleAndCreatedAt.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Epoch.Api.Migrations.AddTaskItems">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.AddTaskItems.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.AddTaskItems.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.AddTaskItems.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Epoch.Api.Migrations.AddProjectsAndTaskStatus">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.AddProjectsAndTaskStatus.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.AddProjectsAndTaskStatus.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.AddProjectsAndTaskStatus.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Epoch.Api.Migrations.UpdateTaskItemModel">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.UpdateTaskItemModel.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.UpdateTaskItemModel.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.UpdateTaskItemModel.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+    </members>
+</doc>

@@ -1,0 +1,633 @@
+TimeTaskApp — Architecture & Detailed 
+Specification 
+
+Created: 2025-08-09 
+
+1. Goal & Scope 
+
+Build a centralized time-task web application to replace Google Sheets for 
+your company of ~16 developers. The application will be the single source 
+of truth for time logging, history, reporting and administration. Manager role 
+doubles as admin (can manage users and app configuration). Developers 
+can view everyone's history but may edit/delete only their own tasks. 
+
+Key non-functional requirements 
+
+●  Secure authentication and role-based authorization 
+
+●  Reliable audit/history for all changes 
+
+●  Exporting & reporting (Excel/PDF) 
+
+●  Easy custom-field management by Manager without code 
+
+●  Backup & restore 
+
+●  Simple UX for quick daily entry 
+
+2. High-level Architecture 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+[React SPA] <--> [API Gateway / .NET 8 Web API] <--> [SQL Database 
+(Azure SQL / PostgreSQL)] 
+                                 |--> [Blob Storage (attachments, exports)] 
+                                 |--> [Background Worker (Hangfire/Azure Functions) 
+for reports/backups] 
+                                 |--> [Email/Slack Notification Service] 
+
+Components 
+
+●  Frontend: React (Vite or Next.js), Material UI 
+
+●  Backend: .NET 8 Web API, Entity Framework Core 
+
+●  Auth: JWT + Refresh tokens 
+
+●  DB: Azure SQL Server (or PostgreSQL) with daily automated 
+
+backups 
+
+●  Background jobs: Hangfire (self-hosted) or Azure Functions for 
+
+scheduled tasks (backups, report generation, reminders) 
+
+●  Hosting: Azure App Service (API + Frontend static hosting) or Vercel 
+
+for frontend, Azure for backend + DB 
+
+●  Logging & Monitoring: Application Insights / ELK stack 
+
+3. Roles & Permissions 
+
+●  Manager (Admin-level) 
+
+○  Full CRUD on tasks 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+○  Create/Deactivate users 
+
+○  Create/edit custom fields and dropdown options 
+
+○  Manage Projects, Clients, Sprints 
+
+○  Generate/Export reports 
+
+●  Developer 
+
+○  Create tasks 
+
+○  Edit/Delete only their own tasks 
+
+○  View all tasks (read-only for others) 
+
+Authorization approach 
+
+●  JWT contains role and userId claims. 
+
+●  Backend middleware verifies JWT and enforces resource-level 
+
+permissions: 
+
+○  For PUT /tasks/{id} and DELETE /tasks/{id}: allow if 
+
+userId == task.userId OR role == Manager. 
+
+○  For UI, the frontend hides edit/delete buttons for rows the user 
+
+cannot modify. 
+
+4. Data Model (Relational) 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Tables (primary columns) 
+
+●  Users (Id PK, Username, FullName, Email, PasswordHash, Role, 
+
+IsActive, CreatedAt, ForcePasswordChange) 
+
+●  Projects (Id, Name, ClientId, IsActive) 
+
+●  Clients (Id, Name, Contact) 
+
+●  Sprints (Id, Name, StartDate, EndDate, ProjectId) 
+
+●  Tasks (Id, UserId FK, ProjectId FK, Date, Title, Description, Priority, 
+StartTime, EndTime, DurationMinutes, Status, SprintId, CreatedAt, 
+UpdatedAt) 
+
+●  CustomFields (Id, Name, FieldType ENUM {Text, Number, 
+
+SingleSelect, MultiSelect, Boolean, Date}, Options JSON, IsRequired, 
+OrderIndex) 
+
+●  TaskCustomValues (Id, TaskId FK, CustomFieldId FK, Value TEXT) 
+
+●  AuditLogs (Id, EntityName, EntityId, Action, PerformedByUserId, 
+
+Timestamp, Details JSON) 
+
+Notes on CustomFields 
+
+●  Options holds allowed values for select-type fields (JSON array). 
+
+●  Frontend reads CustomFields to dynamically render the task 
+
+creation form. 
+
+Simple ER (ASCII) 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Users 1---* Tasks *---1 Projects *---1 Clients 
+            | 
+            * 
+         TaskCustomValues *---1 CustomFields 
+
+5. API Endpoints (examples) 
+
+Base: https://api.company.com — all endpoints secured 
+except /auth/login. 
+
+Auth 
+
+●  POST /auth/login — body: { username, password } → 
+
+returns { accessToken, refreshToken, user } 
+
+●  POST /auth/refresh — { refreshToken } → new tokens 
+
+●  POST /auth/change-password — (authenticated) { 
+
+oldPassword, newPassword } 
+
+Users (Manager only for create/deactivate) 
+
+●  GET /users — list (Manager), returns all users 
+
+●  POST /users — create user. body: { username, fullName, 
+
+email, role, initialPassword } 
+
+●  PUT /users/{id} — update user (activate/deactivate, role) 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+●  DELETE /users/{id} — deactivate or delete (soft-delete 
+
+recommended) 
+
+Tasks 
+
+●  GET /tasks — query params: 
+
+?from=2025-08-01&to=2025-08-09&userId=&projectId=&s
+tatus=&q= — returns list (all users can read) 
+
+●  GET /tasks/{id} — details 
+
+●  POST /tasks — create. body: task fields + custom field values 
+
+●  PUT /tasks/{id} — update (only owner or Manager) 
+
+●  DELETE /tasks/{id} — delete (only owner or Manager) 
+
+Projects, Clients, Sprints 
+
+●  CRUD endpoints similar to users. Managers only for 
+
+create/update/delete. 
+
+Custom Fields 
+
+●  GET /custom-fields — return fields for dynamic form 
+
+●  POST /custom-fields — Manager creates field 
+
+●  PUT /custom-fields/{id} — update 
+
+●  DELETE /custom-fields/{id} — delete 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Reports & Exports 
+
+●  GET /reports/hours?from=&to=&projectId=&userId= — 
+
+returns aggregated JSON 
+
+●  POST /exports — request export (CSV/XLSX/PDF) — returns job 
+id; background worker generates and stores file in blob storage 
+
+●  GET /exports/{id} — download link (signed) 
+
+Audit 
+
+●  GET /audit-logs — Manager can view audit trail 
+
+6. Authentication & Security Details 
+
+●  Password storage: use a proven hash like Argon2id or bcrypt 
+
+(PBKDF2 if necessary) with per-user salt. 
+
+●  Use HTTPS for all traffic. 
+
+●  JWT Access token short TTL (e.g., 15 minutes), Refresh token longer 
+
+(7-30 days with rotation). 
+
+●  Force password change on first login (flag ForcePasswordChange). 
+
+●  Rate-limiting on login endpoints to mitigate brute-force. 
+
+●  Store refresh tokens securely (server-side table with rotation & 
+
+revocation). 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+●  Input validation & parameterized queries (EF Core avoids SQL 
+
+injection when used correctly). 
+
+●  Regular DB backups & offsite copies. 
+
+7. Custom Fields — Implementation Details 
+
+1.  CustomFields table stores meta for the dynamic field. 
+
+2.  UI reads GET /custom-fields and constructs the form 
+
+dynamically. 
+
+3.  On task create/update, custom values are posted as { 
+
+customValues: [{ fieldId, value }, ...] } and 
+persisted to TaskCustomValues. 
+
+4.  For filtering & reporting, if field type is SingleSelect or Boolean, 
+
+store canonical values so that SQL queries can aggregate. 
+
+5.  Managers can add options via the UI; API validates and updates the 
+
+Options JSON. 
+
+8. Frontend: Structure & UX 
+
+Stack: React (Vite or Next.js), React Router, Redux Toolkit, Material UI 
+(MUI) 
+
+Top-level pages 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+●  Login 
+
+●  Dashboard (Manager default landing): master table + filters + charts 
+
+●  My Tasks (Developer landing): quick add, today’s tasks, timer widget 
+
+●  User Management (Manager) 
+
+●  Projects / Clients / Sprints (Manager) 
+
+●  Custom Fields (Manager) 
+
+●  Reports & Exports 
+
+Important UI Behaviors 
+
+●  Master table with server-side pagination and filtering (AG Grid or MUI 
+
+DataGrid) 
+
+●  Row-level actions: Edit/Delete visible only when allowed 
+
+●  Quick-add widget: minimal fields + "add custom values" toggle 
+
+●  First-login password change modal 
+
+●  Inline editing (optional) for faster updates by Manager 
+
+State management 
+
+●  Use Redux Toolkit Query (RTK Query) for API calls and caching 
+
+●  Keep auth state in secure HttpOnly cookie or secure storage 
+
+depending on chosen token strategy 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+9. Backend Implementation Notes (.NET 8 + EF Core) 
+
+●  Project layering: API (controllers) -> Services (business logic) -> 
+
+Repositories (EF Core) -> DB 
+
+●  Use AutoMapper for DTO ↔ Entity mapping. 
+
+●  Use FluentValidation for request validation. 
+
+●  Use middleware for: 
+
+○  Authentication (JWT) 
+
+○  Authorization 
+
+○  Audit logging (capture changes) 
+
+○  Global exception handling 
+
+●  Background worker (Hangfire or Azure Functions) for: 
+
+○  Generating exports 
+
+○  Sending reminders 
+
+○  Running backups if needed 
+
+Sample endpoint skeleton (C#) 
+
+[Authorize] 
+[ApiController] 
+[Route("api/tasks")] 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+public class TasksController : ControllerBase 
+{ 
+    private readonly ITaskService _taskService; 
+    public TasksController(ITaskService taskService) => _taskService = 
+taskService; 
+
+    [HttpGet] 
+    public async Task<IActionResult> Get([FromQuery] TaskQueryDto q) => 
+Ok(await _taskService.QueryAsync(q)); 
+
+    [HttpPost] 
+    public async Task<IActionResult> Create(TaskCreateDto dto) 
+    { 
+        var userId = User.GetUserId(); 
+        await _taskService.CreateAsync(userId, dto); 
+        return CreatedAtAction(nameof(Get), new { id = dto.Id }, null); 
+    } 
+
+    [HttpPut("{id}")] 
+    public async Task<IActionResult> Update(int id, TaskUpdateDto dto) 
+    { 
+        var userId = User.GetUserId(); 
+        var isManager = User.IsInRole("Manager"); 
+        var allowed = await _taskService.CanEditAsync(id, userId, 
+isManager); 
+        if (!allowed) return Forbid(); 
+        await _taskService.UpdateAsync(id, dto); 
+        return NoContent(); 
+    } 
+} 
+
+10. Data Migration (from Google Sheets) 
+
+ 
+ 
+ 
+ 
+ 
+Strategy 
+
+1.  Export each sheet as CSV. 
+
+2.  Normalize columns to match the Tasks and CustomFields 
+
+schema. 
+
+3.  Write a migration script (C# or Python) to parse CSVs and call POST 
+/tasks or directly insert via EF Core migration with validations. 
+
+4.  Validate totals & random spot-checks. 
+
+Mapping tips 
+
+●  Map sheet columns to Project, Sprint, Status, 
+
+StartTime/EndTime. 
+
+●  If sheets used custom columns, convert those into CustomFields 
+
+first. 
+
+11. Deployment & DevOps 
+
+●  CI: GitHub Actions or Azure Pipelines: build, run tests, publish 
+
+artifacts. 
+
+●  CD: Deploy API to Azure App Service or Azure Container Instances; 
+
+Frontend to Vercel or Azure Storage Static Website. 
+
+●  DB: Azure SQL with automated daily backups & long-term retention. 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+●  Secrets: Azure Key Vault for connection strings, JWT signing keys. 
+
+●  Monitoring: Application Insights (errors, performance), and alerts for 
+
+failures. 
+
+12. Backup, Retention & Audit 
+
+●  Daily full DB backup and weekly offsite copy. 
+
+●  Keep backups for at least 30 days (configurable). 
+
+●  Maintain AuditLogs table for every create/update/delete with 
+
+who/when/details. 
+
+13. Testing Strategy 
+
+●  Unit tests for services and validation logic. 
+
+●  Integration tests for controllers (using in-memory DB or test 
+
+container). 
+
+●  End-to-end tests for key flows (login, create task, edit by Manager, 
+
+export). 
+
+14. Performance & Scaling 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+●  Use server-side pagination and filtering for task lists. 
+
+●  Index DB columns often filtered on: UserId, ProjectId, Date, 
+
+Status. 
+
+●  Use caching (Redis) for relatively static data like Projects, 
+
+CustomFields. 
+
+15. Roadmap & Milestones (suggested) 
+
+1.  Week 1: Project skeleton, auth, user management, DB schema 
+
+2.  Week 2: Task CRUD, custom fields basic, frontend login & My Tasks 
+
+3.  Week 3: Manager dashboard, filters, exports (CSV/XLSX) 
+
+4.  Week 4: Reporting, background jobs (exports/reminders), audit 
+
+logging 
+
+5.  Week 5: Testing, security hardening, deployment & DB backups 
+
+6.  Week 6: Beta with your 16 developers — fix bugs & tweak UX 
+
+16. Deliverables I Can Prepare Next (pick any) 
+
+●  Full ER diagram (graphical PNG/SVG) 
+
+●  Postman collection or OpenAPI (Swagger) spec 
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+●  Frontend component tree & sample React code for the task form 
+
+●  Example DB migration scripts for moving from CSV/Sheets 
+
+●  A minimal prototype (frontend + backend skeleton) 
+
+If you want any of the deliverables above, tell me which one to build first 
+and I will prepare it (ER diagram, OpenAPI, Postman, prototype, etc.). 
+
+ 
+ 
+ 
+ 
+ 
+

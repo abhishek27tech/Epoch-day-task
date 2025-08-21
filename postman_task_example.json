@@ -1,0 +1,17 @@
+{
+  "title": "Implement login functionality",
+  "description": "Create login form and integrate with backend API",
+  "date": "2025-08-20",
+  "startTime": "09:00",
+  "endTime": "12:30",
+  "assignedToUserId": null,
+  "projectId": null,
+  "projectName": "Epoch Task Manager",
+  "priority": "High",
+  "comments": "Focus on security best practices",
+  "status": "InProgress",
+  "manager": "John Smith",
+  "client": "Internal"
+}
+
+

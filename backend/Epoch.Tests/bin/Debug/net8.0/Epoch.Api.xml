@@ -1,0 +1,54 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Epoch.Api</name>
+    </assembly>
+    <members>
+        <member name="M:Epoch.Api.Controllers.TasksController.GetTasks(System.Nullable{System.DateOnly},System.Nullable{System.DateOnly},System.Nullable{System.Int32},System.String,System.String,System.Boolean,System.Int32,System.Int32)">
+            <summary>
+            Get tasks with filtering, searching, and pagination.
+            </summary>
+        </member>
+        <member name="M:Epoch.Api.Controllers.TasksController.GetUserStats(System.Int32,System.DateOnly)">
+            <summary>
+            Get total duration of tasks for a user on a specific date.
+            </summary>
+        </member>
+        <member name="T:Epoch.Api.Migrations.InitialCreate">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.InitialCreate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.InitialCreate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.InitialCreate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Epoch.Api.Migrations.UpdateUserWithRoleAndCreatedAt">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.UpdateUserWithRoleAndCreatedAt.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.UpdateUserWithRoleAndCreatedAt.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.UpdateUserWithRoleAndCreatedAt.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Epoch.Api.Migrations.AddTaskItems">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.AddTaskItems.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.AddTaskItems.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.AddTaskItems.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+    </members>
+</doc>

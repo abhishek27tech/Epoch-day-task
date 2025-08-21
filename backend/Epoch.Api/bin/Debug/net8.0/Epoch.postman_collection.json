@@ -1,0 +1,211 @@
+{
+    "info": {
+        "name": "Epoch Task Management API",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Authentication",
+            "item": [
+                {
+                    "name": "Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"username\": \"admin\",\n    \"password\": \"Admin@123\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/auth/login",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "auth", "login"]
+                        }
+                    }
+                },
+                {
+                    "name": "Register Developer",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"username\": \"developer1\",\n    \"password\": \"Dev@123456\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/auth/register",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "auth", "register"]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Tasks",
+            "item": [
+                {
+                    "name": "Get Tasks (Filtered)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/tasks?startDate=2025-08-01&endDate=2025-08-31&searchTerm=meeting&sortBy=date&sortDescending=true&page=1&pageSize=10",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "tasks"],
+                            "query": [
+                                {
+                                    "key": "startDate",
+                                    "value": "2025-08-01"
+                                },
+                                {
+                                    "key": "endDate",
+                                    "value": "2025-08-31"
+                                },
+                                {
+                                    "key": "searchTerm",
+                                    "value": "meeting"
+                                },
+                                {
+                                    "key": "sortBy",
+                                    "value": "date"
+                                },
+                                {
+                                    "key": "sortDescending",
+                                    "value": "true"
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "pageSize",
+                                    "value": "10"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Create Task",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"title\": \"Team Meeting\",\n    \"description\": \"Weekly sync\",\n    \"date\": \"2025-08-12\",\n    \"startTime\": \"09:00:00\",\n    \"endTime\": \"10:00:00\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/tasks",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "tasks"]
+                        }
+                    }
+                },
+                {
+                    "name": "Update Task",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"title\": \"Updated Meeting\",\n    \"description\": \"Updated description\",\n    \"date\": \"2025-08-12\",\n    \"startTime\": \"10:00:00\",\n    \"endTime\": \"11:00:00\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/tasks/1",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "tasks", "1"]
+                        }
+                    }
+                },
+                {
+                    "name": "Delete Task",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/tasks/1",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "tasks", "1"]
+                        }
+                    }
+                },
+                {
+                    "name": "Get User Stats",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/tasks/users/1/stats?date=2025-08-12",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "tasks", "users", "1", "stats"],
+                            "query": [
+                                {
+                                    "key": "date",
+                                    "value": "2025-08-12"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "https://localhost:7001"
+        },
+        {
+            "key": "token",
+            "value": "your_jwt_token_here"
+        }
+    ]
+} 
