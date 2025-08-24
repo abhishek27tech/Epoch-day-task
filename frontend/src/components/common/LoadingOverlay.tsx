@@ -21,6 +21,6 @@ export default function LoadingOverlay({ open, message }: LoadingOverlayProps) {
             {message && (
                 <Typography variant="body1">{message}</Typography>
             )}
-        </Box>
+        </Backdrop>
     );
 }

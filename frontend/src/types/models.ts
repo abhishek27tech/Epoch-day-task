@@ -90,6 +90,109 @@ export interface LoginRequest {
     password: string;
 }
 
+export interface WorkingHours {
+    id: number;
+    userId: number;
+    username: string;
+    date: string;
+    startTime: string;
+    endTime: string;
+    duration: string;
+    notes?: string;
+}
+
+export interface CreateWorkingHoursRequest {
+    date: string;
+    startTime: string;
+    endTime: string;
+    notes?: string;
+}
+
+export interface UpdateWorkingHoursRequest {
+    date?: string;
+    startTime?: string;
+    endTime?: string;
+    notes?: string;
+}
+
+export interface ProductivityStats {
+    averageDailyHours: number;
+    hoursPerDay: Record<string, number>;
+    hoursPerWeek: Record<string, number>;
+    currentWeekHours: number;
+    previousWeekHours: number;
+    changePercentage: number;
+    totalTasksCompleted: number;
+    totalDuration: string;
+}
+
+export interface Achievement {
+    id: number;
+    code: string;
+    name: string;
+    description?: string;
+    iconName?: string;
+}
+
+export interface UserAchievement {
+    id: number;
+    userId: number;
+    username: string;
+    achievement: Achievement;
+    earnedAt: string;
+    progress?: number;
+    progressData?: string;
+}
+
+export interface LeaderboardEntry {
+    userId: number;
+    username: string;
+    tasksCompleted: number;
+    hoursWorked: number;
+    totalDuration: string;
+    achievementsEarned: number;
+    rank: number;
+}
+
+export interface Leaderboard {
+    entries: LeaderboardEntry[];
+}
+
+export type NotificationType = 'System' | 'TaskAssigned' | 'TaskUpdated' | 'ProjectCreated' | 
+    'ProjectUpdated' | 'AchievementEarned' | 'Message';
+
+export interface Notification {
+    id: number;
+    title: string;
+    message?: string;
+    type: NotificationType;
+    isRead: boolean;
+    createdAt: string;
+    taskId?: number;
+    projectId?: number;
+    relatedUserId?: number;
+    relatedUsername?: string;
+    data?: string;
+}
+
+export interface ChatMessage {
+    id: number;
+    senderId: number;
+    senderUsername: string;
+    receiverId?: number;
+    receiverUsername?: string;
+    content: string;
+    sentAt: string;
+    isRead: boolean;
+    metadata?: string;
+}
+
+export interface SendMessageRequest {
+    receiverId?: number;
+    content: string;
+    metadata?: string;
+}
+
 export interface CreateTaskRequest {
     title: string;
     description?: string;

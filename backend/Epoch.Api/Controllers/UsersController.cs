@@ -2,12 +2,13 @@ using Epoch.Api.DTOs;
 using Epoch.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace Epoch.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Roles = "Manager")]
+[Authorize(Policy = "RequireManagerOrDeveloper")]
 public class UsersController : ControllerBase
 {
     private readonly IUserService _userService;

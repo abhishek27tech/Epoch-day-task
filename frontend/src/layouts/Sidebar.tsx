@@ -10,12 +10,16 @@ import {
     Typography,
 } from '@mui/material';
 import {
-    Dashboard as DashboardIcon,
-    Assignment as TaskIcon,
-    People as PeopleIcon,
-    Person as ProfileIcon,
-    FolderSpecial as ProjectsIcon,
-} from '@mui/icons-material';
+    Layout,
+    CheckSquare,
+    Users,
+    User,
+    Folder,
+    Clock,
+    Award,
+    Bell,
+    MessageCircle,
+} from 'react-feather';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
@@ -32,11 +36,15 @@ export default function Sidebar({ open, onClose, width = 240, variant = 'tempora
     const { isManager } = useAuth();
 
     const menuItems = [
-        { text: 'Dashboard', icon: <DashboardIcon />, path: '/dashboard' },
-        { text: 'Tasks', icon: <TaskIcon />, path: '/tasks' },
-        { text: 'Projects', icon: <ProjectsIcon />, path: '/projects' },
-        { text: 'Profile', icon: <ProfileIcon />, path: '/profile' },
-        ...(isManager ? [{ text: 'Users', icon: <PeopleIcon />, path: '/users' }] : []),
+        { text: 'Dashboard', icon: <Layout size={20} />, path: '/dashboard' },
+        { text: 'Tasks', icon: <CheckSquare size={20} />, path: '/tasks' },
+        { text: 'Projects', icon: <Folder size={20} />, path: '/projects' },
+        { text: 'Productivity', icon: <Clock size={20} />, path: '/productivity' },
+        { text: 'Achievements', icon: <Award size={20} />, path: '/achievements' },
+        { text: 'Chat', icon: <MessageCircle size={20} />, path: '/chat' },
+        { text: 'Notifications', icon: <Bell size={20} />, path: '/notifications' },
+        { text: 'Profile', icon: <User size={20} />, path: '/profile' },
+        ...(isManager ? [{ text: 'Users', icon: <Users size={20} />, path: '/users' }] : []),
     ];
 
     const handleNavigation = (path: string) => {
@@ -53,7 +61,7 @@ export default function Sidebar({ open, onClose, width = 240, variant = 'tempora
                 alignItems: 'center', 
                 justifyContent: 'center',
                 p: 2,
-                borderBottom: '1px solid rgba(0, 0, 0, 0.08)'
+                borderBottom: '1px solid rgba(255, 255, 255, 0.12)'
             }}>
                 <Typography variant="h6" sx={{ 
                     fontWeight: 'bold', 
@@ -97,7 +105,7 @@ export default function Sidebar({ open, onClose, width = 240, variant = 'tempora
                 ))}
             </List>
             
-            <Box sx={{ p: 2, borderTop: '1px solid rgba(0, 0, 0, 0.08)' }}>
+            <Box sx={{ p: 2, borderTop: '1px solid rgba(255, 255, 255, 0.12)' }}>
                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block', textAlign: 'center' }}>
                     © {new Date().getFullYear()} Epoch
                 </Typography>
@@ -116,8 +124,8 @@ export default function Sidebar({ open, onClose, width = 240, variant = 'tempora
                 '& .MuiDrawer-paper': {
                     width,
                     boxSizing: 'border-box',
-                    borderRight: '1px solid rgba(0, 0, 0, 0.08)',
-                    boxShadow: '0px 2px 8px rgba(0, 0, 0, 0.05)',
+                    borderRight: '1px solid rgba(255, 255, 255, 0.12)',
+                    boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.3)',
                 },
             }}
         >
@@ -135,7 +143,7 @@ export default function Sidebar({ open, onClose, width = 240, variant = 'tempora
                 '& .MuiDrawer-paper': {
                     width,
                     boxSizing: 'border-box',
-                    boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.15)',
+                    boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.3)',
                 },
             }}
         >

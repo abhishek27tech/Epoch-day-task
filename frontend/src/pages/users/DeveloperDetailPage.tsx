@@ -20,11 +20,12 @@ import {
     IconButton,
     Stack
 } from '@mui/material';
-import { ArrowBack as ArrowBackIcon } from '@mui/icons-material';
+import { ArrowLeft } from 'react-feather';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { usersApi, tasksApi } from '../../services/api';
-import { Task, TaskStatus, TaskStatusLabels } from '../../types/models';
+import type { Task, TaskStatus } from '../../types/models';
+import { TaskStatusLabels } from '../../types/models';
 import { format } from 'date-fns';
 
 export default function DeveloperDetailPage() {
@@ -102,7 +103,7 @@ export default function DeveloperDetailPage() {
         <Box>
             <Box display="flex" alignItems="center" mb={3}>
                 <IconButton onClick={() => navigate(-1)} sx={{ mr: 2 }}>
-                    <ArrowBackIcon />
+                                            <ArrowLeft size={20} />
                 </IconButton>
                 <Typography variant="h4">Developer Details</Typography>
             </Box>

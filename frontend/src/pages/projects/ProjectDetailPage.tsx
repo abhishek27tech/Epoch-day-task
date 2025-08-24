@@ -35,13 +35,13 @@ import {
     Grid,
 } from '@mui/material';
 import {
-    Add as AddIcon,
-    Delete as DeleteIcon,
-    Edit as EditIcon,
-    ArrowBack as ArrowBackIcon,
-    Person as PersonIcon,
-    Task as TaskIcon,
-} from '@mui/icons-material';
+    Plus,
+    Trash2,
+    Edit,
+    ArrowLeft,
+    User as UserIcon,
+    CheckSquare,
+} from 'react-feather';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { projectsApi, usersApi } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
@@ -235,7 +235,7 @@ export default function ProjectDetailPage() {
     return (
         <Box>
             <Button
-                startIcon={<ArrowBackIcon />}
+                startIcon={<ArrowLeft size={20} />}
                 onClick={() => navigate('/projects')}
                 sx={{ mb: 2 }}
             >
@@ -247,7 +247,7 @@ export default function ProjectDetailPage() {
                 {isManager && (
                     <Button
                         variant="outlined"
-                        startIcon={<EditIcon />}
+                        startIcon={<Edit size={20} />}
                         onClick={handleOpenEditDialog}
                     >
                         Edit Project
@@ -264,13 +264,13 @@ export default function ProjectDetailPage() {
             <Box sx={{ mb: 2 }}>
                 <Stack direction="row" spacing={2} alignItems="center">
                     <Chip
-                        icon={<PersonIcon />}
+                        icon={<UserIcon size={20} />}
                         label={`${project.developerCount} Developers`}
                         color="primary"
                         variant="outlined"
                     />
                     <Chip
-                        icon={<TaskIcon />}
+                        icon={<CheckSquare size={20} />}
                         label={`${project.completedTaskCount}/${project.taskCount} Tasks Completed`}
                         color="secondary"
                         variant="outlined"
@@ -294,7 +294,7 @@ export default function ProjectDetailPage() {
                     {isManager && (
                         <Button
                             variant="contained"
-                            startIcon={<AddIcon />}
+                            startIcon={<Plus size={20} />}
                             onClick={handleOpenAssignDialog}
                             disabled={isLoadingDevelopers || !availableDevelopers || availableDevelopers.length === 0}
                         >
@@ -323,7 +323,7 @@ export default function ProjectDetailPage() {
                                                     onClick={() => handleRemoveDeveloper(developer.userId)}
                                                     disabled={removeDeveloperMutation.isPending}
                                                 >
-                                                    <DeleteIcon color="error" />
+                                                    <Trash2 size={20} color="error" />
                                                 </IconButton>
                                             )
                                         }

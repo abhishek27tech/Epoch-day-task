@@ -9,6 +9,8 @@ import {
     Divider,
     Alert,
     CircularProgress,
+    Card,
+    CardContent,
 } from '@mui/material';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -90,84 +92,72 @@ export default function ProfilePage() {
             </Typography>
 
             <Grid container spacing={3}>
-                <Grid item xs={12} md={6}>
-                    <Paper sx={{ p: 3 }}>
-                        <Typography variant="h6" gutterBottom>
-                            User Information
-                        </Typography>
-                        <Box sx={{ mt: 2 }}>
-                            <Typography variant="body1">
-                                <strong>Username:</strong> {user.username}
+                <Grid size={{ xs: 12, md: 6 }}>
+                    <Card>
+                        <CardContent>
+                            <Typography variant="h6" gutterBottom>
+                                Personal Information
                             </Typography>
-                            <Typography variant="body1" sx={{ mt: 1 }}>
-                                <strong>Role:</strong> {user.role}
-                            </Typography>
-                            <Typography variant="body1" sx={{ mt: 1 }}>
-                                <strong>Member since:</strong>{' '}
-                                {format(new Date(user.createdAt), 'MMMM dd, yyyy')}
-                            </Typography>
-                        </Box>
-                    </Paper>
-                </Grid>
-
-                <Grid item xs={12} md={6}>
-                    <Paper sx={{ p: 3 }}>
-                        <Typography variant="h6" gutterBottom>
-                            Change Password
-                        </Typography>
-                        <form onSubmit={handleSubmit}>
-                            <Box sx={{ mt: 2 }}>
-                                {formError && (
-                                    <Alert severity="error" sx={{ mb: 2 }}>
-                                        {formError}
-                                    </Alert>
-                                )}
-
-                                <TextField
-                                    name="currentPassword"
-                                    label="Current Password"
-                                    type="password"
-                                    fullWidth
-                                    required
-                                    value={passwordForm.currentPassword}
-                                    onChange={handlePasswordChange}
-                                    sx={{ mb: 2 }}
-                                />
-
-                                <TextField
-                                    name="newPassword"
-                                    label="New Password"
-                                    type="password"
-                                    fullWidth
-                                    required
-                                    value={passwordForm.newPassword}
-                                    onChange={handlePasswordChange}
-                                    sx={{ mb: 2 }}
-                                />
-
-                                <TextField
-                                    name="confirmPassword"
-                                    label="Confirm New Password"
-                                    type="password"
-                                    fullWidth
-                                    required
-                                    value={passwordForm.confirmPassword}
-                                    onChange={handlePasswordChange}
-                                    sx={{ mb: 2 }}
-                                />
-
-                                <Button
-                                    type="submit"
-                                    variant="contained"
-                                    disabled={updatePasswordMutation.isPending}
-                                >
-                                    {updatePasswordMutation.isPending
-                                        ? 'Updating...'
-                                        : 'Update Password'}
-                                </Button>
+                            <Box sx={{ mb: 2 }}>
+                                <Typography variant="body2" color="text.secondary">
+                                    Username
+                                </Typography>
+                                <Typography variant="body1">
+                                    {user?.username || 'N/A'}
+                                </Typography>
                             </Box>
-                        </form>
-                    </Paper>
+                            <Box sx={{ mb: 2 }}>
+                                <Typography variant="body2" color="text.secondary">
+                                    Role
+                                </Typography>
+                                <Typography variant="body1">
+                                    {user?.role || 'N/A'}
+                                </Typography>
+                            </Box>
+                            <Box>
+                                <Typography variant="body2" color="text.secondary">
+                                    Member Since
+                                </Typography>
+                                <Typography variant="body1">
+                                    {user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A'}
+                                </Typography>
+                            </Box>
+                        </CardContent>
+                    </Card>
+                </Grid>
+                
+                <Grid size={{ xs: 12, md: 6 }}>
+                    <Card>
+                        <CardContent>
+                            <Typography variant="h6" gutterBottom>
+                                Account Statistics
+                            </Typography>
+                            <Box sx={{ mb: 2 }}>
+                                <Typography variant="body2" color="text.secondary">
+                                    Total Tasks Completed
+                                </Typography>
+                                <Typography variant="h4" color="primary">
+                                    {user?.totalTasksCompleted || 0}
+                                </Typography>
+                            </Box>
+                            <Box sx={{ mb: 2 }}>
+                                <Typography variant="body2" color="text.secondary">
+                                    Total Hours Worked
+                                </Typography>
+                                <Typography variant="h4" color="secondary">
+                                    {user?.totalHoursWorked ? user.totalHoursWorked.toFixed(1) : '0.0'}h
+                                </Typography>
+                            </Box>
+                            <Box>
+                                <Typography variant="body2" color="text.secondary">
+                                    Achievements Earned
+                                </Typography>
+                                <Typography variant="h4" color="success.main">
+                                    {user?.achievementsEarned || 0}
+                                </Typography>
+                            </Box>
+                        </CardContent>
+                    </Card>
                 </Grid>
             </Grid>
         </Box>

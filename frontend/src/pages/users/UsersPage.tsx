@@ -8,7 +8,7 @@ import {
     DialogContentText,
     DialogActions,
 } from '@mui/material';
-import { Add as AddIcon } from '@mui/icons-material';
+import { Plus } from 'react-feather';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { usersApi, authApi } from '../../services/api';
 import type { User } from '../../types/models';
@@ -145,7 +145,7 @@ export default function UsersPage() {
                 <Typography variant="h4">Users</Typography>
                 <Button
                     variant="contained"
-                    startIcon={<AddIcon />}
+                    startIcon={<Plus size={20} />}
                     onClick={handleOpenForm}
                 >
                     New User

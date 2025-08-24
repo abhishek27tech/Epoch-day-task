@@ -475,7 +475,7 @@ public class TaskService : ITaskService
                 .GroupBy(t => t.Date)
                 .ToDictionary(
                     g => g.Key.ToString("yyyy-MM-dd"), 
-                    g => g.Sum(t => t.Duration.TotalHours)
+                    g => g.Sum(t => t.Duration.Ticks) / (double)TimeSpan.TicksPerHour
                 );
             
             return new TaskSummaryDto

@@ -13,4 +13,11 @@ public class User
     public ICollection<ProjectUser> Projects { get; set; } = new List<ProjectUser>();
     public ICollection<Project> CreatedProjects { get; set; } = new List<Project>();
     public ICollection<TaskItem> Tasks { get; set; } = new List<TaskItem>();
+    
+    // New relationships
+    public ICollection<WorkingHours> WorkingHours { get; set; } = new List<WorkingHours>();
+    public ICollection<UserAchievement> Achievements { get; set; } = new List<UserAchievement>();
+    public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
+    public ICollection<ChatMessage> SentMessages { get; set; } = new List<ChatMessage>();
+    public ICollection<ChatMessage> ReceivedMessages { get; set; } = new List<ChatMessage>();
 } 

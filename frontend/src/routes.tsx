@@ -7,6 +7,10 @@ import ProfilePage from './pages/profile/ProfilePage';
 import ProjectsPage from './pages/projects/ProjectsPage';
 import ProjectDetailPage from './pages/projects/ProjectDetailPage';
 import DeveloperDetailPage from './pages/users/DeveloperDetailPage';
+import ProductivityPage from './pages/productivity/ProductivityPage';
+import AchievementsPage from './pages/achievements/AchievementsPage';
+import NotificationsPage from './pages/notifications/NotificationsPage';
+import ChatPage from './pages/chat/ChatPage';
 import ProtectedRoute from './components/ProtectedRoute';
 
 function AppRoutes() {
@@ -22,6 +26,10 @@ function AppRoutes() {
             <Route path="/projects" element={<ProtectedRoute><ProjectsPage /></ProtectedRoute>} />
             <Route path="/projects/:projectId" element={<ProtectedRoute><ProjectDetailPage /></ProtectedRoute>} />
             <Route path="/users/:userId" element={<ProtectedRoute requireManager><DeveloperDetailPage /></ProtectedRoute>} />
+            <Route path="/productivity" element={<ProtectedRoute><ProductivityPage /></ProtectedRoute>} />
+            <Route path="/achievements" element={<ProtectedRoute><AchievementsPage /></ProtectedRoute>} />
+            <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
+            <Route path="/chat" element={<ProtectedRoute><ChatPage /></ProtectedRoute>} />
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
     );

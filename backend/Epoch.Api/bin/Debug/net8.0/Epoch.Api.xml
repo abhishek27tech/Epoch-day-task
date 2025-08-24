@@ -550,5 +550,17 @@
         <member name="M:Epoch.Api.Migrations.UpdateTaskItemModel.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
             <inheritdoc />
         </member>
+        <member name="T:Epoch.Api.Migrations.FixProductivityAndChatFeatures">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.FixProductivityAndChatFeatures.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.FixProductivityAndChatFeatures.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Epoch.Api.Migrations.FixProductivityAndChatFeatures.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
     </members>
 </doc>

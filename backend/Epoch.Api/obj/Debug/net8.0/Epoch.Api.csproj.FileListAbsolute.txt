@@ -354,3 +354,4 @@ C:\Users\abhis\OneDrive\Desktop\Epoch\backend\Epoch.Api\obj\Debug\net8.0\rjsmraz
 C:\Users\abhis\OneDrive\Desktop\Epoch\backend\Epoch.Api\obj\Debug\net8.0\rjsmcshtml.dswa.cache.json
 C:\Users\abhis\OneDrive\Desktop\Epoch\backend\Epoch.Api\obj\Debug\net8.0\staticwebassets.build.json.cache
 C:\Users\abhis\OneDrive\Desktop\Epoch\backend\Epoch.Api\obj\Debug\net8.0\staticwebassets.build.endpoints.json
+C:\Users\abhis\OneDrive\Desktop\Epoch\backend\Epoch.Api\obj\Debug\net8.0\Epoch.Api.sourcelink.json

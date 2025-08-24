@@ -27,11 +27,11 @@ import {
     Collapse,
 } from '@mui/material';
 import { 
-    Edit as EditIcon, 
-    Delete as DeleteIcon,
-    ExpandMore as ExpandMoreIcon,
-    ExpandLess as ExpandLessIcon
-} from '@mui/icons-material';
+    Edit, 
+    Trash2,
+    ChevronDown,
+    ChevronUp
+} from 'react-feather';
 import { useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { tasksApi } from '../../services/api';
@@ -74,7 +74,6 @@ export default function TaskList({ onEdit, onDelete, month, groupByDate = true }
     // Update filter when month prop changes
     useEffect(() => {
         if (month) {
-            console.log('Month prop changed to:', month);
             setFilter(prev => ({ ...prev, month }));
         }
     }, [month]);
@@ -82,15 +81,10 @@ export default function TaskList({ onEdit, onDelete, month, groupByDate = true }
     const { data, isLoading, error } = useQuery({
         queryKey: ['tasks', filter],
         queryFn: async () => {
-            console.log('Fetching tasks with filter:', filter);
             try {
                 const response = await tasksApi.getTasks(filter);
-                console.log('Tasks response:', response);
-                console.log('Tasks items:', response.data.items);
-                console.log('Tasks count:', response.data.items.length);
                 return response.data;
             } catch (error) {
-                console.error('Error fetching tasks:', error);
                 throw error;
             }
         },
@@ -160,16 +154,12 @@ export default function TaskList({ onEdit, onDelete, month, groupByDate = true }
     
     // Group tasks by date
     const tasksByDate = useMemo(() => {
-        console.log('Data in tasksByDate memo:', data);
         if (!data?.items) {
-            console.log('No items in data');
             return {};
         }
         
-        console.log('Grouping tasks by date, items count:', data.items.length);
         return data.items.reduce<Record<string, Task[]>>((acc, task) => {
             const date = task.date;
-            console.log('Processing task:', task.id, task.title, 'date:', date);
             if (!acc[date]) {
                 acc[date] = [];
             }
@@ -313,7 +303,7 @@ export default function TaskList({ onEdit, onDelete, month, groupByDate = true }
                                 }
                                 action={
                                     <IconButton onClick={() => toggleDateExpansion(date)}>
-                                        {expandedDates[date] ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+                                        {expandedDates[date] ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
                                     </IconButton>
                                 }
                             />
@@ -378,7 +368,7 @@ export default function TaskList({ onEdit, onDelete, month, groupByDate = true }
                                                                             size="small"
                                                                             onClick={() => onEdit?.(task)}
                                                                         >
-                                                                            <EditIcon fontSize="small" />
+                                                                            <Edit size={16} />
                                                                         </IconButton>
                                                                     </Tooltip>
                                                                     <Tooltip title="Delete">
@@ -387,7 +377,7 @@ export default function TaskList({ onEdit, onDelete, month, groupByDate = true }
                                                                             onClick={() => onDelete?.(task)}
                                                                             color="error"
                                                                         >
-                                                                            <DeleteIcon fontSize="small" />
+                                                                            <Trash2 size={16} />
                                                                         </IconButton>
                                                                     </Tooltip>
                                                                 </>
@@ -475,7 +465,7 @@ export default function TaskList({ onEdit, onDelete, month, groupByDate = true }
                                                             size="small"
                                                             onClick={() => onEdit?.(task)}
                                                         >
-                                                            <EditIcon fontSize="small" />
+                                                            <Edit size={16} />
                                                         </IconButton>
                                                     </Tooltip>
                                                     <Tooltip title="Delete">
@@ -484,7 +474,7 @@ export default function TaskList({ onEdit, onDelete, month, groupByDate = true }
                                                             onClick={() => onDelete?.(task)}
                                                             color="error"
                                                         >
-                                                            <DeleteIcon fontSize="small" />
+                                                            <Trash2 size={16} />
                                                         </IconButton>
                                                     </Tooltip>
                                                 </>

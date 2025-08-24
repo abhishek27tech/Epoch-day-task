@@ -1,21 +1,32 @@
 import axios from 'axios';
 import type {
+    Achievement,
     AssignDevelopersRequest,
     AuthResponse,
+    ChatMessage,
     CreateProjectRequest,
     CreateTaskRequest,
     CreateUserRequest,
+    CreateWorkingHoursRequest,
+    Leaderboard,
+    LeaderboardEntry,
     LoginRequest,
+    Notification,
     PagedResult,
+    ProductivityStats,
     Project,
     ProjectDetail,
+    SendMessageRequest,
     Task,
     TaskFilter,
     TaskSummary,
     UpdateProjectRequest,
     UpdateTaskRequest,
     UpdateUserRequest,
+    UpdateWorkingHoursRequest,
     User,
+    UserAchievement,
+    WorkingHours,
 } from '../types/models';
 import { Role } from '../types/models';
 
@@ -33,16 +44,19 @@ export const authErrorEvent = new EventTarget();
 api.interceptors.request.use((config) => {
     const token = localStorage.getItem('token');
     
+    // Check if this is an auth endpoint that doesn't require a token
+    const isAuthEndpoint = config.url?.startsWith('/auth/');
+    
     if (token) {
-            // Log detailed request info for debugging
-    console.log('Preparing request:', {
-        url: config.url,
-        method: config.method,
-        tokenPreview: token.substring(0, 20) + '...',
-        fullToken: token,
-        headers: config.headers,
-        baseURL: config.baseURL
-    });
+        // Log detailed request info for debugging
+        console.log('Preparing request:', {
+            url: config.url,
+            method: config.method,
+            tokenPreview: token.substring(0, 20) + '...',
+            fullToken: token,
+            headers: config.headers,
+            baseURL: config.baseURL
+        });
 
         // Set Authorization header with raw token
         config.headers.Authorization = `Bearer ${token}`;
@@ -52,7 +66,8 @@ api.interceptors.request.use((config) => {
             header: config.headers.Authorization?.substring(0, 30) + '...',
             url: config.url
         });
-    } else {
+    } else if (!isAuthEndpoint) {
+        // Only log warning for non-auth endpoints that don't have a token
         console.warn('No token found for request:', config.url);
     }
     
@@ -79,9 +94,20 @@ api.interceptors.response.use(
         
         // Handle unauthorized errors
         if (error.response?.status === 401) {
-            // Emit auth error event (except for auth check)
-            if (!isAuthCheck) {
+            // List of endpoints that should not trigger logout
+            const url = error.config?.url || '';
+            const isNotificationEndpoint = url.includes('/notifications');
+            const isChatEndpoint = url.includes('/chat/');
+            const isAuthEndpoint = isAuthCheck || url.includes('/auth/');
+            const isAchievementEndpoint = url.includes('/achievements/');
+            const isNonCriticalEndpoint = isNotificationEndpoint || isChatEndpoint || isAchievementEndpoint;
+            
+            // Only dispatch unauthorized event for important endpoints
+            if (!isAuthCheck && !isNonCriticalEndpoint) {
+                console.log(`401 from endpoint: ${url} - Dispatching unauthorized event`);
                 authErrorEvent.dispatchEvent(new Event('unauthorized'));
+            } else {
+                console.log(`401 from endpoint: ${url} - Ignoring (non-critical endpoint)`);
             }
         }
         
@@ -288,6 +314,96 @@ export const projectsApi = {
     
     removeDeveloper: (projectId: number, userId: number) => 
         api.delete(`/projects/${projectId}/developers/${userId}`),
+};
+
+// Productivity API
+export const productivityApi = {
+    // Working Hours
+    getMyWorkingHours: (startDate?: string, endDate?: string) => 
+        api.get<WorkingHours[]>('/productivity', { 
+            params: { startDate, endDate } 
+        }),
+    
+    getUserWorkingHours: (userId: number, startDate?: string, endDate?: string) => 
+        api.get<WorkingHours[]>(`/productivity/${userId}`, { 
+            params: { startDate, endDate } 
+        }),
+    
+    createWorkingHours: (hours: CreateWorkingHoursRequest) => 
+        api.post<WorkingHours>('/productivity', hours),
+    
+    updateWorkingHours: (id: number, hours: UpdateWorkingHoursRequest) => 
+        api.put<WorkingHours>(`/productivity/${id}`, hours),
+    
+    deleteWorkingHours: (id: number) => 
+        api.delete(`/productivity/${id}`),
+    
+    // Productivity Stats
+    getMyProductivityStats: (startDate?: string, endDate?: string) => 
+        api.get<ProductivityStats>('/productivity/stats', { 
+            params: { startDate, endDate } 
+        }),
+    
+    getUserProductivityStats: (userId: number, startDate?: string, endDate?: string) => 
+        api.get<ProductivityStats>(`/productivity/stats/${userId}`, { 
+            params: { startDate, endDate } 
+        }),
+};
+
+// Achievements API
+export const achievementsApi = {
+    getAllAchievements: () => 
+        api.get<Achievement[]>('/achievements'),
+    
+    getMyAchievements: () => 
+        api.get<UserAchievement[]>('/achievements/my'),
+    
+    getUserAchievements: (userId: number) => 
+        api.get<UserAchievement[]>(`/achievements/user/${userId}`),
+    
+    getLeaderboard: (limit: number = 10) => 
+        api.get<Leaderboard>('/achievements/leaderboard', { 
+            params: { limit } 
+        }),
+};
+
+// Notifications API
+export const notificationsApi = {
+    getMyNotifications: (unreadOnly: boolean = false, limit: number = 50) => 
+        api.get<Notification[]>('/notifications', { 
+            params: { unreadOnly, limit } 
+        }),
+    
+    getUnreadCount: () => 
+        api.get<number>('/notifications/count'),
+    
+    markAsRead: (id: number) => 
+        api.post(`/notifications/${id}/read`),
+    
+    markAllAsRead: () => 
+        api.post('/notifications/read-all'),
+};
+
+// Chat API
+export const chatApi = {
+    getGlobalChatHistory: (limit: number = 50) => 
+        api.get<ChatMessage[]>('/chat/global', { 
+            params: { limit } 
+        }),
+    
+    getDirectMessages: (userId: number, limit: number = 50) => 
+        api.get<ChatMessage[]>(`/chat/direct/${userId}`, { 
+            params: { limit } 
+        }),
+    
+    sendMessage: (message: SendMessageRequest) => 
+        api.post<ChatMessage>('/chat/message', message),
+    
+    markMessageAsRead: (id: number) => 
+        api.post(`/chat/message/${id}/read`),
+    
+    getOnlineUsers: () => 
+        api.get<User[]>('/chat/users/online'),
 };
 
 export default api;

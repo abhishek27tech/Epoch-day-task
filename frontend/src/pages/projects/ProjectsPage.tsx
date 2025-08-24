@@ -29,7 +29,7 @@ import {
     Alert,
     Grid,
 } from '@mui/material';
-import { Add as AddIcon, Edit as EditIcon, Delete as DeleteIcon } from '@mui/icons-material';
+import { Plus, Edit, Trash2, Users, CheckSquare } from 'react-feather';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { projectsApi, usersApi } from '../../services/api';
@@ -204,8 +204,9 @@ export default function ProjectsPage() {
                 {isManager && (
                     <Button
                         variant="contained"
+                        size="large"
                         color="primary"
-                        startIcon={<AddIcon />}
+                        startIcon={<Plus size={20} />}
                         onClick={handleOpenForm}
                     >
                         New Project
@@ -231,31 +232,35 @@ export default function ProjectsPage() {
                                             size="small"
                                             color="primary"
                                             variant="outlined"
+                                            icon={<Users size={16} />}
                                         />
                                         <Chip
                                             label={`${project.completedTaskCount}/${project.taskCount} Tasks`}
                                             size="small"
-                                            color="secondary"
+                                            color="primary"
                                             variant="outlined"
+                                            icon={<CheckSquare size={16} />}
                                         />
                                     </Stack>
                                     <Typography variant="caption" color="text.secondary">
                                         Created by {project.createdByUsername} on {new Date(project.createdAt).toLocaleDateString()}
                                     </Typography>
                                 </CardContent>
-                                <CardActions sx={{ mt: 'auto', justifyContent: 'space-between' }}>
-                                    <Button size="small" onClick={() => handleViewProject(project.id)}>
-                                        View Details
-                                    </Button>
-                                    {isManager && (
-                                        <IconButton
-                                            size="small"
-                                            color="error"
-                                            onClick={() => handleDeleteClick(project)}
-                                        >
-                                            <DeleteIcon fontSize="small" />
-                                        </IconButton>
-                                    )}
+                                <CardActions>
+                                    <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                        <Button variant="text" size="small" onClick={() => handleViewProject(project.id)}>
+                                            View Details
+                                        </Button>
+                                        {isManager && (
+                                            <IconButton
+                                                size="small"
+                                                color="error"
+                                                onClick={() => handleDeleteClick(project)}
+                                            >
+                                                <Trash2 size={16} />
+                                            </IconButton>
+                                        )}
+                                    </Box>
                                 </CardActions>
                             </Card>
                         </Box>

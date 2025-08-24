@@ -15,10 +15,10 @@ import {
     MenuItem,
 } from '@mui/material';
 import {
-    Edit as EditIcon,
-    Block as BlockIcon,
-    CheckCircle as ActiveIcon,
-} from '@mui/icons-material';
+    Edit,
+    XCircle,
+    CheckCircle,
+} from 'react-feather';
 import { useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { usersApi } from '../../services/api';
@@ -119,7 +119,7 @@ export default function UserList({ onEdit, onToggleStatus }: UserListProps) {
                                                 size="small"
                                                 onClick={() => onEdit?.(user)}
                                             >
-                                                <EditIcon fontSize="small" />
+                                                <Edit size={16} />
                                             </IconButton>
                                         </Tooltip>
                                         <Tooltip title={user.isActive ? 'Deactivate' : 'Activate'}>
@@ -129,9 +129,9 @@ export default function UserList({ onEdit, onToggleStatus }: UserListProps) {
                                                 color={user.isActive ? 'error' : 'success'}
                                             >
                                                 {user.isActive ? (
-                                                    <BlockIcon fontSize="small" />
+                                                    <XCircle size={16} />
                                                 ) : (
-                                                    <ActiveIcon fontSize="small" />
+                                                    <CheckCircle size={16} />
                                                 )}
                                             </IconButton>
                                         </Tooltip>

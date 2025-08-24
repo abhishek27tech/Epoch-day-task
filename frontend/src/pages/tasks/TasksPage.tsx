@@ -15,10 +15,10 @@ import {
     Divider,
     Chip,
 } from '@mui/material';
-import { Add as AddIcon } from '@mui/icons-material';
+import { Plus } from 'react-feather';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { tasksApi } from '../../services/api';
-import { Task, CreateTaskRequest, TaskSummary } from '../../types/models';
+import type { Task, CreateTaskRequest, TaskSummary } from '../../types/models';
 import TaskList from '../../components/tasks/TaskList';
 import TaskForm from '../../components/tasks/TaskForm';
 import { format, subMonths } from 'date-fns';
@@ -169,7 +169,7 @@ export default function TasksPage() {
                 <Typography variant="h4">Tasks</Typography>
                 <Button
                     variant="contained"
-                    startIcon={<AddIcon />}
+                    startIcon={<Plus size={20} />}
                     onClick={handleOpenForm}
                 >
                     New Task
@@ -183,41 +183,43 @@ export default function TasksPage() {
                             Summary for {formatMonthName(getMonthForTab(tabValue))}
                         </Typography>
                         <Grid container spacing={3}>
-                            <Grid item xs={12} md={4}>
-                                <Box sx={{ textAlign: 'center', p: 2, border: '1px solid #eee', borderRadius: 1 }}>
-                                    <Typography variant="h3" color="primary">
-                                        {summary?.totalHours ? summary.totalHours.toFixed(1) : '0.0'}h
-                                    </Typography>
-                                    <Typography variant="body2" color="text.secondary">
-                                        Total Hours
-                                    </Typography>
-                                </Box>
+                            <Grid size={{ xs: 12, md: 4 }}>
+                                <Card>
+                                    <CardContent>
+                                        <Typography variant="h6" gutterBottom>
+                                            Total Tasks
+                                        </Typography>
+                                        <Typography variant="h3" color="primary">
+                                            {summary?.totalTasks || 0}
+                                        </Typography>
+                                    </CardContent>
+                                </Card>
                             </Grid>
-                            <Grid item xs={12} md={4}>
-                                <Box sx={{ textAlign: 'center', p: 2, border: '1px solid #eee', borderRadius: 1 }}>
-                                    <Typography variant="h3" color="secondary">
-                                        {summary?.totalTasks || 0}
-                                    </Typography>
-                                    <Typography variant="body2" color="text.secondary">
-                                        Total Tasks
-                                    </Typography>
-                                </Box>
+                            
+                            <Grid size={{ xs: 12, md: 4 }}>
+                                <Card>
+                                    <CardContent>
+                                        <Typography variant="h6" gutterBottom>
+                                            Completed This Month
+                                        </Typography>
+                                        <Typography variant="h3" color="success.main">
+                                            {summary?.completedThisMonth || 0}
+                                        </Typography>
+                                    </CardContent>
+                                </Card>
                             </Grid>
-                            <Grid item xs={12} md={4}>
-                                <Box sx={{ p: 2, border: '1px solid #eee', borderRadius: 1 }}>
-                                    <Typography variant="subtitle2" gutterBottom>
-                                        Tasks by Status
-                                    </Typography>
-                                    <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                                        {summary?.tasksByStatus ? Object.entries(summary.tasksByStatus).map(([status, count]) => (
-                                            <Chip 
-                                                key={status} 
-                                                label={`${status}: ${count}`} 
-                                                size="small" 
-                                            />
-                                        )) : <Chip label="No data" size="small" />}
-                                    </Box>
-                                </Box>
+                            
+                            <Grid size={{ xs: 12, md: 4 }}>
+                                <Card>
+                                    <CardContent>
+                                        <Typography variant="h6" gutterBottom>
+                                            Pending
+                                        </Typography>
+                                        <Typography variant="h3" color="warning.main">
+                                            {summary?.pendingTasks || 0}
+                                        </Typography>
+                                    </CardContent>
+                                </Card>
                             </Grid>
                         </Grid>
                     </CardContent>

@@ -1,5 +1,6 @@
 using System.Text;
 using Epoch.Api.Data;
+using Epoch.Api.Hubs;
 using Epoch.Api.Middleware;
 using Epoch.Api.Repositories;
 using Epoch.Api.Services;
@@ -11,6 +12,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -92,6 +94,17 @@ builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ITaskService, TaskService>();
 
+// Register new services
+builder.Services.AddScoped<IChatService, ChatService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IProductivityService, ProductivityService>();
+builder.Services.AddScoped<IAchievementService, AchievementService>();
+
+// Add SignalR with CORS
+builder.Services.AddSignalR(options => {
+    options.EnableDetailedErrors = true;
+});
+
 // Configure JWT authentication
 builder.Services.AddAuthentication(options =>
 {
@@ -111,7 +124,29 @@ builder.Services.AddAuthentication(options =>
         IssuerSigningKey = new SymmetricSecurityKey(
             Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"] ?? 
                 throw new InvalidOperationException("JWT:Key not found in configuration"))),
-        ClockSkew = TimeSpan.Zero
+        ClockSkew = TimeSpan.Zero,
+        RoleClaimType = ClaimTypes.Role // Use standard role claim type
+    };
+    
+    // Configure for SignalR with JWT
+    options.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            var accessToken = context.Request.Query["access_token"];
+            
+            // If the request is for our hubs and has access_token in query string
+            var path = context.HttpContext.Request.Path;
+            if (!string.IsNullOrEmpty(accessToken) && 
+                (path.StartsWithSegments("/hubs/notification") || 
+                 path.StartsWithSegments("/hubs/chat") ||
+                 path.StartsWithSegments("/chathub")))
+            {
+                // Read the token out of the query string
+                context.Token = accessToken;
+            }
+            return Task.CompletedTask;
+        }
     };
 });
 
@@ -122,6 +157,9 @@ builder.Services.AddAuthorization(options =>
     
     options.AddPolicy("RequireManagerOrDeveloper", policy => 
         policy.RequireRole("Manager", "Developer"));
+        
+    options.AddPolicy("RequireAuthenticated", policy => 
+        policy.RequireAuthenticatedUser());
 });
 
 var app = builder.Build();
@@ -141,12 +179,14 @@ app.UseHttpsRedirection();
 // Use CORS
 app.UseCors(CorsConfig.CorsPolicy);
 
-// Add custom JWT middleware
-app.UseMiddleware<JwtMiddleware>();
-
+// Authentication and Authorization
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Map SignalR hubs
+app.MapHub<NotificationHub>("/hubs/notification");
+app.MapHub<ChatHub>("/chathub");
 
 app.Run();

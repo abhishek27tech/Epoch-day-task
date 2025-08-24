@@ -1,5 +1,6 @@
 import { Box, Container, Toolbar, useMediaQuery, useTheme, CssBaseline } from '@mui/material';
 import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import Navbar from './Navbar';
 import Sidebar from './Sidebar';
 import { useAuth } from '../context/AuthContext';
@@ -13,6 +14,8 @@ export default function MainLayout({ children }: MainLayoutProps) {
     const { isAuthenticated } = useAuth();
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+    const location = useLocation();
+    const isChatPage = location.pathname.startsWith('/chat');
     const [sidebarVariant, setSidebarVariant] = useState<'temporary' | 'permanent'>(
         isMobile ? 'temporary' : 'permanent'
     );
@@ -34,7 +37,7 @@ export default function MainLayout({ children }: MainLayoutProps) {
     }
 
     return (
-        <Box sx={{ display: 'flex', minHeight: '100vh' }}>
+        <Box sx={{ display: 'flex', height: '100vh' }}>
             <CssBaseline />
             <Navbar onMenuClick={handleDrawerToggle} />
             <Sidebar
@@ -47,7 +50,8 @@ export default function MainLayout({ children }: MainLayoutProps) {
                 component="main"
                 sx={{
                     flexGrow: 1,
-                    p: { xs: 2, sm: 3 },
+                    display: 'flex',
+                    flexDirection: 'column',
                     width: { 
                         xs: '100%',
                         md: sidebarVariant === 'permanent' ? `calc(100% - ${240}px)` : '100%' 
@@ -60,9 +64,14 @@ export default function MainLayout({ children }: MainLayoutProps) {
                 }}
             >
                 <Toolbar /> {/* This creates space for the fixed AppBar */}
-                <Container maxWidth="xl" sx={{ mt: { xs: 2, sm: 4 }, mb: { xs: 2, sm: 4 } }}>
+                <Box sx={{ 
+                    flexGrow: 1, 
+                    display: 'flex', 
+                    flexDirection: 'column',
+                    p: isChatPage ? 0 : { xs: 4, sm: 5 }
+                }}>
                     {children}
-                </Container>
+                </Box>
             </Box>
         </Box>
     );

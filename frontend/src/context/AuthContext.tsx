@@ -46,6 +46,59 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
     }, [logout, showError]);
 
+    const refreshUser = async () => {
+        const token = localStorage.getItem('token');
+        if (!token || !validateToken(token)) {
+            logout();
+            return;
+        }
+        await fetchUserData();
+    };
+
+    // Handle auth errors from API
+    useEffect(() => {
+        // Add a buffer to prevent multiple unauthorized events from triggering multiple logouts
+        let lastLogoutTime = 0;
+        const logoutCooldown = 5000; // Increased to 5 seconds cooldown
+        
+        const handleAuthError = () => {
+            console.log('Received unauthorized event');
+            
+            // Check if we've recently logged out to prevent event cascading
+            const now = Date.now();
+            if (now - lastLogoutTime < logoutCooldown) {
+                console.log('Ignoring unauthorized event - within cooldown period');
+                return;
+            }
+            
+            // Check if we have a token before logging out
+            if (!localStorage.getItem('token')) {
+                console.log('Ignoring unauthorized event - already logged out');
+                return;
+            }
+            
+            // Check if the current user is still valid
+            if (user && user.id) {
+                console.log('User still exists, attempting to refresh token instead of logout');
+                // Try to refresh the user data instead of immediate logout
+                refreshUser().catch(() => {
+                    console.log('Refresh failed, proceeding with logout');
+                    lastLogoutTime = now;
+                    logout();
+                });
+                return;
+            }
+            
+            lastLogoutTime = now;
+            logout();
+        };
+
+        authErrorEvent.addEventListener('unauthorized', handleAuthError);
+        return () => {
+            authErrorEvent.removeEventListener('unauthorized', handleAuthError);
+        };
+    }, [logout, user, refreshUser]);
+
     // Function to validate token
     const validateToken = useCallback((token: string): boolean => {
         try {
@@ -65,7 +118,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             const decodedToken = jwtDecode<{
                 exp: number;
                 sub: string;
-                unique_name: string;
+                nameid: string; // ClaimTypes.NameIdentifier
+                unique_name: string; // ClaimTypes.Name
                 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role': string | string[];
                 role?: string | string[];
                 [key: string]: any;
@@ -75,26 +129,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             console.log('Token validation:', {
                 expires: new Date(decodedToken.exp * 1000).toISOString(),
                 isExpired: decodedToken.exp * 1000 < Date.now(),
+                subject: decodedToken.sub,
+                nameId: decodedToken.nameid,
                 username: decodedToken.unique_name,
                 role: decodedToken['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'],
                 roleType: typeof decodedToken['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'],
-                numericRole: decodedToken['role'],
-                subject: decodedToken.sub,
                 allClaims: decodedToken
             });
 
-            // Check expiration
-            if (decodedToken.exp * 1000 < Date.now()) {
-                console.error('Token has expired');
+            // Check expiration with a 5-minute buffer to prevent edge cases
+            const bufferTime = 5 * 60 * 1000; // 5 minutes in milliseconds
+            if (decodedToken.exp * 1000 < (Date.now() - bufferTime)) {
+                console.error('Token has expired or will expire soon');
                 return false;
             }
 
-            // Check required claims
+            // Check required claims - subject can be either 'sub' or 'nameid'
+            const hasSubject = !!(decodedToken.sub || decodedToken.nameid);
             const role = decodedToken['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'];
-            if (!decodedToken.sub || !role) {
+            
+            if (!hasSubject || !role) {
                 console.error('Token missing required claims', {
-                    hasSubject: !!decodedToken.sub,
+                    hasSubject,
                     hasRole: !!role,
+                    subject: decodedToken.sub,
+                    nameId: decodedToken.nameid,
                     roleValue: role
                 });
                 return false;
@@ -120,19 +179,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             return false;
         }
     }, []);
-
-    // Handle auth errors from API
-    useEffect(() => {
-        const handleAuthError = () => {
-            console.log('Received unauthorized event');
-            logout();
-        };
-
-        authErrorEvent.addEventListener('unauthorized', handleAuthError);
-        return () => {
-            authErrorEvent.removeEventListener('unauthorized', handleAuthError);
-        };
-    }, [logout]);
 
     // Check authentication status on mount
     useEffect(() => {
@@ -182,7 +228,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             // Decode token to get initial user data
             const decodedToken = jwtDecode<{
                 sub: string;
-                unique_name: string;
+                nameid: string; // ClaimTypes.NameIdentifier
+                unique_name: string; // ClaimTypes.Name
                 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role': string;
             }>(token);
 
@@ -192,9 +239,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 role = role[0]; // Take first value if it's an array
             }
             
+            // Extract user ID from either 'sub' or 'nameid' claim
+            const userId = decodedToken.nameid || decodedToken.sub;
+            if (!userId) {
+                throw new Error('Token missing user ID claim');
+            }
+            
             // Set initial user data from token
             const initialUser: User = {
-                id: parseInt(decodedToken.sub),
+                id: parseInt(userId),
                 username: decodedToken.unique_name,
                 role: role as RoleType,
                 createdAt: new Date().toISOString(), // Will be updated by fetchUserData
@@ -253,15 +306,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         } finally {
             setIsLoading(false);
         }
-    };
-
-    const refreshUser = async () => {
-        const token = localStorage.getItem('token');
-        if (!token || !validateToken(token)) {
-            logout();
-            return;
-        }
-        await fetchUserData();
     };
 
     const value = {

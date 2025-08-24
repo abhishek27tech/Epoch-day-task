@@ -22,13 +22,10 @@ public class JwtService : IJwtService
 
         var claims = new[]
         {
-            new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-            new Claim(JwtRegisteredClaimNames.UniqueName, user.Username),
-            // Add both numeric and string role claims
-            // Add role claims in both string and numeric format
-            new Claim(ClaimTypes.Role, user.Role.ToString()),
-            new Claim("role", ((int)user.Role).ToString()),
-            new Claim("http://schemas.microsoft.com/ws/2008/06/identity/claims/role", user.Role.ToString()),
+            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new Claim(ClaimTypes.Name, user.Username),
+            new Claim(ClaimTypes.Role, user.Role.ToString()), // Single consistent role claim
+            new Claim(JwtRegisteredClaimNames.Sub, user.Username), // Add 'sub' claim for token validation
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
 
