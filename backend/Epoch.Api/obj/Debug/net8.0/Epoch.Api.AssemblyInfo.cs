@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Epoch.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+83171fd29d29e8e49ba078f8d34d4130e4d1c4cb")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e12318880b0e173c6939f18b1c341c11536391e9")]
 [assembly: System.Reflection.AssemblyProductAttribute("Epoch.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Epoch.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

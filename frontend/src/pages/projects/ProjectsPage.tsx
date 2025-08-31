@@ -218,44 +218,160 @@ export default function ProjectsPage() {
                 <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 3 }}>
                     {projects.map(project => (
                         <Box key={project.id}>
-                            <Card sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-                                <CardContent sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-                                    <Typography variant="h6" gutterBottom>
+                            <Card sx={{ 
+                                display: 'flex', 
+                                flexDirection: 'column', 
+                                height: '100%',
+                                background: 'linear-gradient(135deg, #1E1E1E 0%, #252525 100%)',
+                                border: '1px solid',
+                                borderColor: 'rgba(255, 255, 255, 0.08)',
+                                borderRadius: '16px',
+                                boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.05)',
+                                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                                overflow: 'hidden',
+                                position: 'relative',
+                                '&:hover': {
+                                    transform: 'translateY(-8px)',
+                                    boxShadow: '0 20px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(59, 130, 246, 0.2)',
+                                    borderColor: 'rgba(59, 130, 246, 0.3)',
+                                },
+                                '&::before': {
+                                    content: '""',
+                                    position: 'absolute',
+                                    top: 0,
+                                    left: 0,
+                                    right: 0,
+                                    height: '2px',
+                                    background: 'linear-gradient(90deg, #3B82F6, #8B5CF6, #3B82F6)',
+                                    backgroundSize: '200% 100%',
+                                    animation: 'shimmer 3s ease-in-out infinite',
+                                }
+                            }}>
+                                <CardContent sx={{ 
+                                    display: 'flex', 
+                                    flexDirection: 'column', 
+                                    flex: 1,
+                                    p: 3,
+                                    '&:last-child': { pb: 2 }
+                                }}>
+                                    <Typography variant="h6" sx={{ 
+                                        mb: 1.5,
+                                        fontWeight: 700,
+                                        fontSize: '1.125rem',
+                                        color: 'white',
+                                        letterSpacing: '-0.025em'
+                                    }}>
                                         {project.name}
                                     </Typography>
-                                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                                        {project.description || 'No description'}
+                                    <Typography variant="body2" sx={{ 
+                                        mb: 3,
+                                        color: 'rgba(255, 255, 255, 0.7)',
+                                        lineHeight: 1.5,
+                                        fontSize: '0.875rem'
+                                    }}>
+                                        {project.description || 'No description provided'}
                                     </Typography>
-                                    <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
-                                        <Chip
-                                            label={`${project.developerCount} Developers`}
-                                            size="small"
-                                            color="primary"
-                                            variant="outlined"
-                                            icon={<Users size={16} />}
-                                        />
-                                        <Chip
-                                            label={`${project.completedTaskCount}/${project.taskCount} Tasks`}
-                                            size="small"
-                                            color="primary"
-                                            variant="outlined"
-                                            icon={<CheckSquare size={16} />}
-                                        />
-                                    </Stack>
-                                    <Typography variant="caption" color="text.secondary">
-                                        Created by {project.createdByUsername} on {new Date(project.createdAt).toLocaleDateString()}
+                                    
+                                    <Box sx={{ mb: 2.5 }}>
+                                        <Stack direction="row" spacing={1.5}>
+                                            <Chip
+                                                label={`${project.developerCount} Developers`}
+                                                size="small"
+                                                icon={<Users size={16} />}
+                                                sx={{
+                                                    bgcolor: 'rgba(59, 130, 246, 0.1)',
+                                                    color: '#3B82F6',
+                                                    border: '1px solid rgba(59, 130, 246, 0.3)',
+                                                    borderRadius: '8px',
+                                                    fontWeight: 500,
+                                                    '& .MuiChip-icon': {
+                                                        color: '#3B82F6'
+                                                    },
+                                                    '&:hover': {
+                                                        bgcolor: 'rgba(59, 130, 246, 0.15)',
+                                                        borderColor: 'rgba(59, 130, 246, 0.5)',
+                                                    }
+                                                }}
+                                            />
+                                            <Chip
+                                                label={`${project.completedTaskCount}/${project.taskCount} Tasks`}
+                                                size="small"
+                                                icon={<CheckSquare size={16} />}
+                                                sx={{
+                                                    bgcolor: 'rgba(139, 92, 246, 0.1)',
+                                                    color: '#8B5CF6',
+                                                    border: '1px solid rgba(139, 92, 246, 0.3)',
+                                                    borderRadius: '8px',
+                                                    fontWeight: 500,
+                                                    '& .MuiChip-icon': {
+                                                        color: '#8B5CF6'
+                                                    },
+                                                    '&:hover': {
+                                                        bgcolor: 'rgba(139, 92, 246, 0.15)',
+                                                        borderColor: 'rgba(139, 92, 246, 0.5)',
+                                                    }
+                                                }}
+                                            />
+                                        </Stack>
+                                    </Box>
+                                    
+                                    <Typography variant="caption" sx={{ 
+                                        color: 'rgba(255, 255, 255, 0.5)',
+                                        fontSize: '0.75rem',
+                                        fontWeight: 400,
+                                        lineHeight: 1.4
+                                    }}>
+                                        Created by <span style={{ color: 'rgba(255, 255, 255, 0.8)', fontWeight: 500 }}>{project.createdByUsername}</span> on {new Date(project.createdAt).toLocaleDateString()}
                                     </Typography>
                                 </CardContent>
-                                <CardActions>
-                                    <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                        <Button variant="text" size="small" onClick={() => handleViewProject(project.id)}>
+                                
+                                <CardActions sx={{ 
+                                    p: 2.5, 
+                                    pt: 0,
+                                    background: 'rgba(0, 0, 0, 0.2)',
+                                    borderTop: '1px solid rgba(255, 255, 255, 0.05)'
+                                }}>
+                                    <Box sx={{ 
+                                        width: '100%', 
+                                        display: 'flex', 
+                                        justifyContent: 'space-between', 
+                                        alignItems: 'center' 
+                                    }}>
+                                        <Button 
+                                            variant="text" 
+                                            size="small" 
+                                            onClick={() => handleViewProject(project.id)}
+                                            sx={{
+                                                color: '#3B82F6',
+                                                fontWeight: 600,
+                                                textTransform: 'none',
+                                                fontSize: '0.875rem',
+                                                px: 2,
+                                                py: 1,
+                                                borderRadius: '8px',
+                                                '&:hover': {
+                                                    bgcolor: 'rgba(59, 130, 246, 0.1)',
+                                                    color: '#60A5FA',
+                                                }
+                                            }}
+                                        >
                                             View Details
                                         </Button>
                                         {isManager && (
                                             <IconButton
                                                 size="small"
-                                                color="error"
                                                 onClick={() => handleDeleteClick(project)}
+                                                sx={{
+                                                    color: 'rgba(239, 68, 68, 0.8)',
+                                                    bgcolor: 'rgba(239, 68, 68, 0.1)',
+                                                    border: '1px solid rgba(239, 68, 68, 0.2)',
+                                                    borderRadius: '8px',
+                                                    '&:hover': {
+                                                        bgcolor: 'rgba(239, 68, 68, 0.15)',
+                                                        color: '#EF4444',
+                                                        borderColor: 'rgba(239, 68, 68, 0.4)',
+                                                    }
+                                                }}
                                             >
                                                 <Trash2 size={16} />
                                             </IconButton>
